@@ -15,7 +15,7 @@ type ProductsState = {
 
 const initialState: ProductsState = {
   items: [],
-  query: { search: '', page: 1, pageSize: PAGE_SIZE },
+  query: { search: '', category: '', page: 1, pageSize: PAGE_SIZE },
   total: 0,
   totalPages: 1,
   status: 'idle',

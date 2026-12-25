@@ -2,6 +2,7 @@
 
 import {
   Alert,
+  Autocomplete,
   Button,
   CircularProgress,
   Dialog,
@@ -18,15 +19,25 @@ import { centsToInput, parseReaisToCents } from '@/lib/money';
 
 type Props = {
   product: Product | null; // null = cadastrar novo
+  /** Produtos já cadastrados: dão as sugestões de categoria e subcategoria. */
+  products?: Product[];
   onClose: () => void;
   onSave: (input: ProductInput) => Promise<void>;
 };
 
 /** Formulário de cadastro/edição de produto. Monte de novo (com key) para cada produto. */
-export function ProductFormDialog({ product, onClose, onSave }: Props) {
+export function ProductFormDialog({ product, products = [], onClose, onSave }: Props) {
   const [name, setName] = useState(product?.name ?? '');
   const [price, setPrice] = useState(product ? centsToInput(product.priceCents) : '');
   const [stock, setStock] = useState(product ? String(product.stock) : '0');
+  const [category, setCategory] = useState(product?.category ?? '');
+  const [subcategory, setSubcategory] = useState(product?.subcategory ?? '');
+
+  // Sugestões tiradas dos produtos existentes; dá para digitar uma categoria nova também.
+  const categoryOptions = [...new Set(products.map((p) => p.category).filter(Boolean))].sort();
+  const subcategoryOptions = [
+    ...new Set(products.filter((p) => p.category === category.trim()).map((p) => p.subcategory)),
+  ].sort();
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -37,13 +48,21 @@ export function ProductFormDialog({ product, onClose, onSave }: Props) {
 
     // Validação rápida na tela; o backend valida de novo (é ele quem manda).
     if (name.trim().length < 2) return setError('O nome deve ter pelo menos 2 caracteres.');
+    if (category.trim().length < 2) return setError('Informe a categoria (ex.: Mercearia).');
+    if (subcategory.trim().length < 2) return setError('Informe a subcategoria (ex.: Básicos).');
     if (priceCents === null) return setError('Preço inválido. Use o formato 189,90.');
     if (!Number.isInteger(stockNumber) || stockNumber < 0) return setError('O estoque deve ser um número inteiro ≥ 0.');
 
     setSaving(true);
     setError(null);
     try {
-      await onSave({ name: name.trim(), priceCents, stock: stockNumber });
+      await onSave({
+        name: name.trim(),
+        priceCents,
+        stock: stockNumber,
+        category: category.trim(),
+        subcategory: subcategory.trim(),
+      });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Erro ao salvar.');
       setSaving(false);
@@ -58,6 +77,20 @@ export function ProductFormDialog({ product, onClose, onSave }: Props) {
           <Stack spacing={2} sx={{ pt: 1 }}>
             {error && <Alert severity="error">{error}</Alert>}
             <TextField label="Nome" value={name} onChange={(e) => setName(e.target.value)} autoFocus required />
+            <Autocomplete
+              freeSolo
+              options={categoryOptions}
+              inputValue={category}
+              onInputChange={(_, value) => setCategory(value)}
+              renderInput={(params) => <TextField {...params} label="Categoria" placeholder="Mercearia" required />}
+            />
+            <Autocomplete
+              freeSolo
+              options={subcategoryOptions}
+              inputValue={subcategory}
+              onInputChange={(_, value) => setSubcategory(value)}
+              renderInput={(params) => <TextField {...params} label="Subcategoria" placeholder="Básicos" required />}
+            />
             <TextField
               label="Preço"
               value={price}

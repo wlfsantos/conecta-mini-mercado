@@ -1,11 +1,23 @@
 'use client';
 
 import SearchIcon from '@mui/icons-material/Search';
-import { Alert, Box, CircularProgress, Grid, InputAdornment, Pagination, TextField, Typography } from '@mui/material';
+import {
+  Alert,
+  Box,
+  Chip,
+  CircularProgress,
+  Grid,
+  InputAdornment,
+  Pagination,
+  Stack,
+  TextField,
+  Typography,
+} from '@mui/material';
 import { useEffect, useState } from 'react';
 import { CartPanel } from '@/components/CartPanel';
 import { OrderConfirmationDialog } from '@/components/OrderConfirmationDialog';
 import { ProductCard } from '@/components/ProductCard';
+import { api, Category } from '@/lib/api';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { fetchProducts } from '@/store/productsSlice';
 
@@ -13,6 +25,14 @@ export default function StorePage() {
   const dispatch = useAppDispatch();
   const { items: products, status, error, query, totalPages } = useAppSelector((s) => s.products);
   const [search, setSearch] = useState('');
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  // Categorias para os filtros (Mercearia, Hortifrúti...). Se falhar, a loja funciona sem eles.
+  useEffect(() => {
+    api.listCategories().then(setCategories).catch(() => setCategories([]));
+  }, []);
+
+  const selectCategory = (category: string) => dispatch(fetchProducts({ category, page: 1 }));
 
   // Busca os produtos ao abrir a página e quando a busca muda
   // (espera 300 ms depois da última tecla para não chamar a API a cada letra).
@@ -26,10 +46,10 @@ export default function StorePage() {
     <>
       <Box sx={{ mb: 3 }}>
         <Typography variant="h4" color="primary" gutterBottom>
-          Tecnologia e conectividade
+          Seu mercado do dia a dia
         </Typography>
         <Typography color="text.secondary">
-          Roteadores, chips, cabos e acessórios para ficar sempre conectado.
+          Mercearia, hortifrúti, laticínios, bebidas e padaria, com o estoque sempre atualizado.
         </Typography>
       </Box>
 
@@ -51,6 +71,25 @@ export default function StorePage() {
               },
             }}
           />
+
+          {categories.length > 0 && (
+            <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', mb: 3 }} aria-label="Categorias">
+              <Chip
+                label="Todas"
+                color={!query.category ? 'primary' : 'default'}
+                onClick={() => selectCategory('')}
+              />
+              {categories.map((c) => (
+                <Chip
+                  key={c.name}
+                  label={c.name}
+                  title={c.subcategories.join(', ')}
+                  color={query.category === c.name ? 'primary' : 'default'}
+                  onClick={() => selectCategory(c.name)}
+                />
+              ))}
+            </Stack>
+          )}
 
           {error && <Alert severity="error">{error}</Alert>}
 

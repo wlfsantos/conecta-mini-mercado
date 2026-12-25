@@ -7,7 +7,11 @@ export type Product = {
   name: string;
   priceCents: number;
   stock: number;
+  category: string; // ex.: Mercearia
+  subcategory: string; // ex.: Básicos
 };
+
+export type Category = { name: string; subcategories: string[] };
 
 export type ProductPage = {
   items: Product[];
@@ -17,7 +21,7 @@ export type ProductPage = {
   totalPages: number;
 };
 
-export type ProductQuery = { search: string; page: number; pageSize: number };
+export type ProductQuery = { search: string; page: number; pageSize: number; category?: string };
 
 export type OrderItem = {
   productId: number;
@@ -49,7 +53,13 @@ export type User = { id: number; name: string; email: string; role: 'customer' |
 export type AuthResult = { token: string; user: User };
 
 /** Dados do formulário de produto (administração). */
-export type ProductInput = { name: string; priceCents: number; stock: number };
+export type ProductInput = {
+  name: string;
+  priceCents: number;
+  stock: number;
+  category: string;
+  subcategory: string;
+};
 
 /** O que o frontend manda para finalizar a compra: só ids e quantidades, nunca preços. */
 export type CheckoutItem = { productId: number; quantity: number };
@@ -96,11 +106,13 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 
 export const api = {
   // Produtos (públicos)
-  listProducts: ({ search, page, pageSize }: ProductQuery) => {
+  listProducts: ({ search, page, pageSize, category }: ProductQuery) => {
     const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
     if (search.trim()) params.set('search', search.trim());
+    if (category) params.set('category', category);
     return request<ProductPage>(`/products?${params}`);
   },
+  listCategories: () => request<Category[]>('/products/categories'),
 
   // Produtos (só administrador)
   createProduct: (token: string, product: ProductInput) =>

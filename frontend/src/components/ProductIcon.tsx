@@ -1,31 +1,41 @@
-import BatteryChargingFullIcon from '@mui/icons-material/BatteryChargingFull';
-import CableIcon from '@mui/icons-material/Cable';
-import DevicesOtherIcon from '@mui/icons-material/DevicesOther';
-import HeadphonesIcon from '@mui/icons-material/Headphones';
-import HubIcon from '@mui/icons-material/Hub';
-import PhoneAndroidIcon from '@mui/icons-material/PhoneAndroid';
-import PowerIcon from '@mui/icons-material/Power';
-import RouterIcon from '@mui/icons-material/Router';
-import SettingsInputAntennaIcon from '@mui/icons-material/SettingsInputAntenna';
-import SimCardIcon from '@mui/icons-material/SimCard';
-import WifiIcon from '@mui/icons-material/Wifi';
+import BakeryDiningIcon from '@mui/icons-material/BakeryDining';
+import EmojiFoodBeverageIcon from '@mui/icons-material/EmojiFoodBeverage';
+import GrainIcon from '@mui/icons-material/Grain';
+import GrassIcon from '@mui/icons-material/Grass';
+import IcecreamIcon from '@mui/icons-material/Icecream';
+import LocalCafeIcon from '@mui/icons-material/LocalCafe';
+import LocalDrinkIcon from '@mui/icons-material/LocalDrink';
+import LocalGroceryStoreIcon from '@mui/icons-material/LocalGroceryStore';
+import RamenDiningIcon from '@mui/icons-material/RamenDining';
+import RiceBowlIcon from '@mui/icons-material/RiceBowl';
+import SpaIcon from '@mui/icons-material/Spa';
 import type { SvgIconProps } from '@mui/material';
 
-// Só visual: escolhe um ícone pelo nome do produto.
-const rules: [RegExp, React.ComponentType<SvgIconProps>][] = [
-  [/roteador/i, RouterIcon],
-  [/chip/i, SimCardIcon],
-  [/modem/i, SettingsInputAntennaIcon],
-  [/repetidor|adaptador wi-?fi/i, WifiIcon],
-  [/cabo/i, CableIcon],
-  [/carregador/i, PowerIcon],
-  [/fone/i, HeadphonesIcon],
-  [/power bank|bateria/i, BatteryChargingFullIcon],
-  [/switch/i, HubIcon],
-  [/celular|suporte/i, PhoneAndroidIcon],
-];
+// Só visual: escolhe um ícone pela subcategoria (ou, se não achar, pela categoria) do produto.
+const bySubcategory: Record<string, React.ComponentType<SvgIconProps>> = {
+  'Básicos': RiceBowlIcon,
+  'Grãos': GrainIcon,
+  'Massas e molhos': RamenDiningIcon,
+  'Frutas': SpaIcon,
+  'Legumes': GrassIcon,
+  'Leites': LocalDrinkIcon,
+  'Queijos e iogurtes': IcecreamIcon,
+  'Cafés': LocalCafeIcon,
+  'Sucos': EmojiFoodBeverageIcon,
+  'Pães': BakeryDiningIcon,
+};
 
-export function ProductIcon({ name, ...props }: { name: string } & SvgIconProps) {
-  const Icon = rules.find(([pattern]) => pattern.test(name))?.[1] ?? DevicesOtherIcon;
+const byCategory: Record<string, React.ComponentType<SvgIconProps>> = {
+  'Padaria': BakeryDiningIcon,
+  'Bebidas': EmojiFoodBeverageIcon,
+  'Hortifrúti': SpaIcon,
+};
+
+export function ProductIcon({
+  category,
+  subcategory,
+  ...props
+}: { category: string; subcategory: string } & SvgIconProps) {
+  const Icon = bySubcategory[subcategory] ?? byCategory[category] ?? LocalGroceryStoreIcon;
   return <Icon {...props} />;
 }

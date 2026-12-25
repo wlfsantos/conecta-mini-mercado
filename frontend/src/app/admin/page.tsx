@@ -115,6 +115,7 @@ export default function AdminPage() {
                   <TableRow>
                     <TableCell>Nº</TableCell>
                     <TableCell>Nome</TableCell>
+                    <TableCell>Categoria</TableCell>
                     <TableCell align="right">Preço</TableCell>
                     <TableCell align="right">Estoque</TableCell>
                     <TableCell align="right">Ações</TableCell>
@@ -125,6 +126,9 @@ export default function AdminPage() {
                     <TableRow key={product.id} hover>
                       <TableCell>{product.id}</TableCell>
                       <TableCell>{product.name}</TableCell>
+                      <TableCell>
+                        {product.category} · {product.subcategory}
+                      </TableCell>
                       <TableCell align="right">{formatCents(product.priceCents)}</TableCell>
                       <TableCell align="right">
                         {product.stock > 0 ? product.stock : <Chip label="Esgotado" color="error" size="small" />}
@@ -147,6 +151,7 @@ export default function AdminPage() {
         <ProductFormDialog
           key={editing === 'new' ? 'new' : editing.id}
           product={editing === 'new' ? null : editing}
+          products={products}
           onClose={() => setEditing(null)}
           onSave={handleSave}
         />

@@ -3,8 +3,8 @@ import type { Product } from '@/lib/api';
 import cartReducer, { addItem, cartTotalCents, ensureCheckoutKey, removeItem, setQuantity } from '@/store/cartSlice';
 import { fetchProducts } from '@/store/productsSlice';
 
-const fone: Product = { id: 7, name: 'Fone', priceCents: 18990, stock: 3 };
-const modem: Product = { id: 9, name: 'Modem', priceCents: 27990, stock: 0 };
+const fone: Product = { id: 7, name: 'Fone', priceCents: 18990, stock: 3, category: 'Mercearia', subcategory: 'Básicos' };
+const modem: Product = { id: 9, name: 'Modem', priceCents: 27990, stock: 0, category: 'Mercearia', subcategory: 'Básicos' };
 
 const empty = cartReducer(undefined, { type: 'init' });
 
@@ -37,8 +37,8 @@ describe('cartSlice', () => {
   });
 
   it('calcula o total em centavos sem erro de arredondamento', () => {
-    let state = cartReducer(empty, addItem({ product: { id: 1, name: 'A', priceCents: 10, stock: 5 }, quantity: 1 }));
-    state = cartReducer(state, addItem({ product: { id: 2, name: 'B', priceCents: 20, stock: 5 }, quantity: 1 }));
+    let state = cartReducer(empty, addItem({ product: { id: 1, name: 'A', priceCents: 10, stock: 5, category: 'Mercearia', subcategory: 'Básicos' }, quantity: 1 }));
+    state = cartReducer(state, addItem({ product: { id: 2, name: 'B', priceCents: 20, stock: 5, category: 'Mercearia', subcategory: 'Básicos' }, quantity: 1 }));
     expect(cartTotalCents(state.items)).toBe(30);
   });
 

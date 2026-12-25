@@ -42,8 +42,11 @@ export function ProductCard({ product }: { product: Product }) {
             mb: 2,
           }}
         >
-          <ProductIcon name={product.name} />
+          <ProductIcon category={product.category} subcategory={product.subcategory} />
         </Box>
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+          {product.category} · {product.subcategory}
+        </Typography>
         <Typography variant="subtitle1" sx={{ fontWeight: 700 }} gutterBottom>
           {product.name}
         </Typography>

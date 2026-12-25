@@ -8,8 +8,8 @@ import { Header } from '@/components/Header';
 import { Providers } from '@/components/Providers';
 
 export const metadata: Metadata = {
-  title: 'Conecta Mercado',
-  description: 'Mini mercado online de tecnologia e conectividade',
+  title: 'Conecta Mini Mercado',
+  description: 'Mini mercado online de alimentos: mercearia, hortifrúti, laticínios, bebidas e padaria',
   icons: { icon: '/favicon.svg' },
 };
 

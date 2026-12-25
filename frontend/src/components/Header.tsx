@@ -1,11 +1,11 @@
 'use client';
 
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
+import LocalGroceryStoreIcon from '@mui/icons-material/LocalGroceryStore';
 import LoginIcon from '@mui/icons-material/Login';
 import LogoutIcon from '@mui/icons-material/Logout';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
-import WifiIcon from '@mui/icons-material/Wifi';
 import { AppBar, Badge, Box, Button, Container, IconButton, Toolbar, Tooltip, Typography } from '@mui/material';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -34,9 +34,9 @@ export function Header() {
             href="/"
             sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'inherit', textDecoration: 'none', flexGrow: 1 }}
           >
-            <WifiIcon sx={{ color: 'secondary.main' }} />
+            <LocalGroceryStoreIcon sx={{ color: 'secondary.main' }} />
             <Typography variant="h6" component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
-              Conecta Mercado
+              Conecta Mini Mercado
             </Typography>
           </Box>
 
