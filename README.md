@@ -1,12 +1,57 @@
-# Conecta Mercado: mini mercado online
+# Conecta Mercado: loja online full stack
 
-Teste técnico de estágio em desenvolvimento web. Uma lojinha de tecnologia e conectividade do dia a dia
-(roteador Wi-Fi, chip 5G, cabos, carregador, fone, power bank...). A pessoa vê os produtos, monta o
-carrinho, entra na conta e finaliza a compra; a compra é gravada no banco e o estoque diminui.
+Uma lojinha online de tecnologia e conectividade do dia a dia (roteador Wi-Fi, chip 5G, cabos,
+carregador, fone, power bank...). A pessoa vê os produtos, monta o carrinho, entra na conta e finaliza a
+compra; a compra é gravada no banco e o estoque diminui. O administrador cadastra e edita produtos e vê
+as compras de todos os clientes.
 
-**Versão online:** https://teste-tecnico-remopt.vercel.app (tela na Vercel, API no Render, banco no Neon).
-A API gratuita do Render "dorme" sem uso, então o primeiro acesso pode levar cerca de 1 minuto.
-Para avaliar, o jeito principal continua sendo o `docker compose up --build` descrito abaixo.
+O projeto nasceu como desafio técnico de um processo seletivo de estágio em desenvolvimento web e virou
+meu projeto de portfólio. O foco foi fazer o básico muito bem feito: **a compra é tudo ou nada**, o
+estoque nunca fica negativo (nem com duas compras ao mesmo tempo) e o dinheiro não tem erro de
+arredondamento.
+
+**Veja funcionando:** https://teste-tecnico-remopt.vercel.app (tela na Vercel, API no Render, banco no
+Neon). A API gratuita do Render "dorme" sem uso, então o primeiro acesso pode levar cerca de 1 minuto.
+
+| Conta de demonstração | E-mail | Senha |
+| --- | --- | --- |
+| Cliente | `cliente@conecta.dev` | `Conecta-Cliente-2026` |
+
+![Loja com produtos, um esgotado, e o carrinho com subtotal e total](docs/screenshots/loja.png)
+
+| Compra confirmada | Histórico de compras |
+| --- | --- |
+| ![Janela de compra confirmada com os itens e o total](docs/screenshots/confirmacao.png) | ![Histórico com data, total e itens de cada compra](docs/screenshots/historico.png) |
+
+| Admin: compras de todos os clientes | Admin: produtos | No celular |
+| --- | --- | --- |
+| ![Aba de compras dos clientes no admin](docs/screenshots/admin-compras.png) | ![Tabela de produtos no admin](docs/screenshots/admin-produtos.png) | ![Loja na tela do celular](docs/screenshots/celular.png) |
+
+## Destaques
+
+- **Compra tudo ou nada:** uma transação do PostgreSQL trava os produtos (`SELECT ... FOR UPDATE`, sempre
+  na mesma ordem para evitar deadlock), confere o estoque e grava compra, itens e baixa de estoque juntos.
+  Se faltar um item, nada é gravado e a tela diz qual produto faltou.
+- **Estoque nunca negativo:** além da trava, o banco tem `CHECK (stock >= 0)`. Um teste dispara compras
+  simultâneas e confere que só passam as que cabem no estoque.
+- **Dinheiro sem erro:** valores em centavos inteiros (`0,10 + 0,20 = 0,30`), e o preço e o total vêm
+  sempre do banco, nunca da tela.
+- **Clique duplo não compra duas vezes:** cabeçalho `Idempotency-Key` com índice único no banco.
+- **Login com JWT** e senhas guardadas só como hash (`scrypt`); área de admin protegida (401/403).
+- **91 testes automáticos** (59 no backend contra um PostgreSQL de verdade, 32 no frontend), rodando no
+  GitHub Actions a cada push. Logs completos em [`docs/test-logs/`](docs/test-logs/).
+- **Sobe com um comando:** `docker compose up --build` cria as tabelas e os dados de exemplo sozinho.
+
+## O que aprendi
+
+- Por que uma compra precisa de transação, e como uma trava no banco impede que duas pessoas comprem a
+  última unidade ao mesmo tempo.
+- Por que guardar dinheiro em centavos, e não em número com vírgula.
+- A diferença entre autenticação (quem é você, 401) e autorização (o que você pode, 403).
+- Migrações e seeds versionados: nunca editar um que já rodou, sempre criar um novo.
+- Testar com banco de verdade, colocar CI no GitHub e fazer deploy em três serviços (Vercel, Render e Neon).
+
+## Tecnologias
 
 | Camada | Tecnologia |
 | --- | --- |
