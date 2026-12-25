@@ -9,5 +9,5 @@ comandos do README principal:
 | [`frontend.log`](frontend.log) | `cd frontend && npx vitest run --reporter=verbose` (no Docker: `docker run --rm mercado-web-build npm test`) | 33 testes passando (5 arquivos) |
 
 Cada push também roda os testes no GitHub Actions. Os logs de cada execução ficam na aba
-[Actions](https://github.com/wlfsantos/teste-tecnico-remopt/actions) do repositório (clique numa execução
+aba Actions do repositório no GitHub (clique numa execução
 e depois no job "Backend" ou "Frontend").

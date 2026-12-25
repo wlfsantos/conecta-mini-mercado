@@ -10,7 +10,7 @@ meu projeto de portfólio. O foco foi fazer o básico muito bem feito: **a compr
 estoque nunca fica negativo (nem com duas compras ao mesmo tempo) e o dinheiro não tem erro de
 arredondamento.
 
-**Veja funcionando:** https://teste-tecnico-remopt.vercel.app (tela na Vercel, API no Render, banco no
+**Veja funcionando:** https://conecta-mini-mercado.vercel.app (tela na Vercel, API no Render, banco no
 Neon). A API gratuita do Render "dorme" sem uso, então o primeiro acesso pode levar cerca de 1 minuto.
 
 | Conta de demonstração | E-mail | Senha |
