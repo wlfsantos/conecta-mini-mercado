@@ -38,7 +38,7 @@ Neon). A API gratuita do Render "dorme" sem uso, então o primeiro acesso pode l
   sempre do banco, nunca da tela.
 - **Clique duplo não compra duas vezes:** cabeçalho `Idempotency-Key` com índice único no banco.
 - **Login com JWT** e senhas guardadas só como hash (`scrypt`); área de admin protegida (401/403).
-- **98 testes automáticos** (65 no backend contra um PostgreSQL de verdade, 33 no frontend), rodando no
+- **99 testes automáticos** (66 no backend contra um PostgreSQL de verdade, 33 no frontend), rodando no
   GitHub Actions a cada push. Logs completos em [`docs/test-logs/`](docs/test-logs/).
 - **Sobe com um comando:** `docker compose up --build` cria as tabelas e os dados de exemplo sozinho.
 
@@ -94,7 +94,7 @@ Também dá para criar uma conta nova na tela "Entrar". Para começar do zero (a
 
 ## Como rodar os testes
 
-**Backend** (65 testes), com o banco rodando (por exemplo, depois do `docker compose up`), em outro terminal:
+**Backend** (66 testes), com o banco rodando (por exemplo, depois do `docker compose up`), em outro terminal:
 
 ```bash
 docker compose run --rm backend npm test

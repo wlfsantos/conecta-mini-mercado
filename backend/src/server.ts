@@ -2,6 +2,7 @@ import { createApp } from './app';
 import { env } from './config/env';
 import { sequelize } from './database/connection';
 import { setupDatabase } from './database/migrator';
+import { syncAdminPassword } from './database/syncAdminPassword';
 
 /** Tenta conectar algumas vezes, porque o Postgres pode demorar a aceitar conexões. */
 async function waitForDatabase(attempts = 10) {
@@ -24,6 +25,7 @@ async function main() {
   }
   await waitForDatabase();
   await setupDatabase({ seed: true });
+  if (await syncAdminPassword()) console.log('Senha do admin atualizada a partir de ADMIN_PASSWORD.');
 
   createApp().listen(env.port, () => {
     console.log(`API rodando em http://localhost:${env.port}`);

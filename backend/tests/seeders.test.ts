@@ -77,3 +77,24 @@ describe('seed do catálogo de supermercado', () => {
     expect([...porSub.values()].every((n) => n === 2)).toBe(true);
   });
 });
+
+describe('senha do admin segue ADMIN_PASSWORD', () => {
+  it('atualiza a senha quando a variável muda, e não mexe quando já é a mesma', async () => {
+    const { syncAdminPassword } = await import('../src/database/syncAdminPassword');
+    await User.create({
+      name: 'Administrador',
+      email: 'admin@conecta.dev',
+      role: 'admin',
+      passwordHash: await hashPassword('senha-antiga-123'),
+    });
+
+    expect(await syncAdminPassword('senha-nova-456')).toBe(true);
+    const admin = await User.findOne({ where: { email: 'admin@conecta.dev' } });
+    expect(await verifyPassword('senha-nova-456', admin!.passwordHash)).toBe(true);
+    expect(await verifyPassword('senha-antiga-123', admin!.passwordHash)).toBe(false);
+
+    expect(await syncAdminPassword('senha-nova-456')).toBe(false); // já está igual
+    expect(await syncAdminPassword(undefined)).toBe(false); // sem a variável, nada muda
+  });
+
+});
