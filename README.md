@@ -1,8 +1,8 @@
-# Conecta Mercado: loja online full stack
+# Conecta Mini Mercado: supermercado online full stack
 
-Uma lojinha online de tecnologia e conectividade do dia a dia (roteador Wi-Fi, chip 5G, cabos,
-carregador, fone, power bank...). A pessoa vê os produtos, monta o carrinho, entra na conta e finaliza a
-compra; a compra é gravada no banco e o estoque diminui. O administrador cadastra e edita produtos e vê
+Um mini mercado online de alimentos, com produtos organizados por categoria e subcategoria (Mercearia >
+Básicos: arroz e açúcar; Hortifrúti > Frutas; Laticínios > Leites; Bebidas > Cafés; Padaria > Pães...).
+A pessoa vê os produtos, filtra por categoria, monta o carrinho, entra na conta e finaliza a compra; a compra é gravada no banco e o estoque diminui. O administrador cadastra e edita produtos e vê
 as compras de todos os clientes.
 
 O projeto nasceu como desafio técnico de um processo seletivo de estágio em desenvolvimento web e virou
@@ -38,7 +38,7 @@ Neon). A API gratuita do Render "dorme" sem uso, então o primeiro acesso pode l
   sempre do banco, nunca da tela.
 - **Clique duplo não compra duas vezes:** cabeçalho `Idempotency-Key` com índice único no banco.
 - **Login com JWT** e senhas guardadas só como hash (`scrypt`); área de admin protegida (401/403).
-- **91 testes automáticos** (59 no backend contra um PostgreSQL de verdade, 32 no frontend), rodando no
+- **98 testes automáticos** (65 no backend contra um PostgreSQL de verdade, 33 no frontend), rodando no
   GitHub Actions a cada push. Logs completos em [`docs/test-logs/`](docs/test-logs/).
 - **Sobe com um comando:** `docker compose up --build` cria as tabelas e os dados de exemplo sozinho.
 
@@ -76,7 +76,8 @@ docker compose up --build
 | API (backend) | http://localhost:4000 (ex.: http://localhost:4000/products) |
 
 Na subida, a API espera o banco ficar pronto, **roda as migrações** (cria as tabelas) e **roda o seed**:
-12 produtos com estoques variados (2 esgotados) e dois usuários de exemplo. Migrações e seed ficam
+20 alimentos em 5 categorias e 9 subcategorias (2 produtos em cada subcategoria), com estoques variados
+(2 esgotados), e dois usuários de exemplo. Migrações e seed ficam
 registrados no banco (`SequelizeMeta` e `SequelizeData`), então não rodam de novo nas próximas subidas.
 
 | Usuário de exemplo | E-mail | Senha | Pode |
@@ -93,7 +94,7 @@ Também dá para criar uma conta nova na tela "Entrar". Para começar do zero (a
 
 ## Como rodar os testes
 
-**Backend** (59 testes), com o banco rodando (por exemplo, depois do `docker compose up`), em outro terminal:
+**Backend** (65 testes), com o banco rodando (por exemplo, depois do `docker compose up`), em outro terminal:
 
 ```bash
 docker compose run --rm backend npm test
@@ -110,12 +111,16 @@ aplicação. Arquivos em `backend/tests/`:
   chave de idempotência (repetição, repetições simultâneas, chaves de pessoas diferentes).
 - `auth.test.ts`: cadastro, e-mail repetido (409), dados inválidos (400), login, senha errada (401),
   ninguém vira admin pelo cadastro, senha guardada só como hash.
-- `products.test.ts`: listagem, paginação, busca, cadastro e edição só por admin (401/403), validação.
+- `products.test.ts`: listagem, paginação, busca, filtro por categoria, lista de categorias, cadastro e
+  edição só por admin (401/403), validação (inclusive categoria e subcategoria obrigatórias) e produto
+  desativado que não aparece, não é vendido nem editado.
 - `admin.test.ts`: compras de todos os clientes com quem comprou, busca por nome/e-mail, paginação que
   conta compras (não itens), 401 sem login e 403 para cliente.
-- `seeders.test.ts`: o seed troca as senhas de exemplo antigas e não mexe numa senha que já foi mudada.
+- `seeders.test.ts`: o seed troca as senhas de exemplo antigas e não mexe numa senha que já foi mudada;
+  o seed do supermercado apaga os produtos antigos nunca comprados, desativa os que estão em compras e
+  cria 2 produtos por subcategoria.
 
-**Frontend** (32 testes), sem instalar nada além do Docker:
+**Frontend** (33 testes), sem instalar nada além do Docker:
 
 ```bash
 docker build --target build -t mercado-web-build ./frontend
@@ -155,25 +160,36 @@ O cadastro sempre cria `customer`; `admin` só existe pelo seed.
 
 ### Produtos
 
-#### `GET /products?search=texto&page=1&pageSize=12`
-Lista os produtos em ordem alfabética. Todos os parâmetros são opcionais: `search` busca por parte do
-nome (sem diferenciar maiúsculas), `page` começa em 1, `pageSize` vai de 1 a 100 (padrão 12).
+#### `GET /products?search=texto&category=Mercearia&page=1&pageSize=12`
+Lista os produtos ativos agrupados por categoria e subcategoria, e em ordem alfabética dentro delas.
+Todos os parâmetros são opcionais: `search` busca por parte do nome (sem diferenciar maiúsculas),
+`category` mostra só uma categoria, `page` começa em 1, `pageSize` vai de 1 a 100 (padrão 12).
 `400` se a paginação for inválida.
 
 ```json
 {
-  "items": [{ "id": 7, "name": "Fone de ouvido Bluetooth", "priceCents": 18990, "stock": 3 }],
+  "items": [
+    { "id": 13, "name": "Arroz branco tipo 1 (5 kg)", "priceCents": 2890, "stock": 20, "category": "Mercearia", "subcategory": "Básicos" }
+  ],
   "page": 1,
   "pageSize": 12,
-  "total": 12,
-  "totalPages": 1
+  "total": 20,
+  "totalPages": 2
 }
 ```
 
+#### `GET /products/categories`
+As categorias com suas subcategorias, tiradas dos produtos ativos (são os filtros da loja):
+
+```json
+[{ "name": "Mercearia", "subcategories": ["Básicos", "Grãos", "Massas e molhos"] }, { "name": "Padaria", "subcategories": ["Pães"] }]
+```
+
 #### 🔒👑 `POST /products` e 🔒👑 `PUT /products/:id`
-Cadastram (`201`) ou editam (`200`) um produto. Corpo: `{ "name": "Antena 4G", "priceCents": 15990, "stock": 7 }`.
-Devolvem o produto. `400` dados inválidos (nome curto, preço/estoque negativo ou não inteiro), `404`
-produto inexistente no `PUT`.
+Cadastram (`201`) ou editam (`200`) um produto. Corpo:
+`{ "name": "Arroz integral (1 kg)", "priceCents": 899, "stock": 7, "category": "Mercearia", "subcategory": "Básicos" }`.
+Devolvem o produto. `400` dados inválidos (nome curto, categoria ou subcategoria faltando, preço/estoque
+negativo ou não inteiro), `404` produto inexistente ou desativado no `PUT`.
 
 ### Compras
 
@@ -187,7 +203,7 @@ compra** e devolve a que já existe, com status `200` e o cabeçalho `Idempotent
 
 Corpo:
 ```json
-{ "items": [{ "productId": 1, "quantity": 2 }, { "productId": 7, "quantity": 1 }] }
+{ "items": [{ "productId": 13, "quantity": 2 }, { "productId": 14, "quantity": 1 }] }
 ```
 
 Resposta `201`:
@@ -195,10 +211,10 @@ Resposta `201`:
 {
   "id": 1,
   "createdAt": "2026-12-10T18:30:00.000Z",
-  "totalCents": 88970,
+  "totalCents": 6329,
   "items": [
-    { "productId": 1, "productName": "Roteador Wi-Fi 6 Dual Band", "quantity": 2, "unitPriceCents": 34990, "subtotalCents": 69980 },
-    { "productId": 7, "productName": "Fone de ouvido Bluetooth", "quantity": 1, "unitPriceCents": 18990, "subtotalCents": 18990 }
+    { "productId": 13, "productName": "Arroz branco tipo 1 (5 kg)", "quantity": 2, "unitPriceCents": 2890, "subtotalCents": 5780 },
+    { "productId": 14, "productName": "Açúcar refinado (1 kg)", "quantity": 1, "unitPriceCents": 549, "subtotalCents": 549 }
   ]
 }
 ```
@@ -256,6 +272,16 @@ página de compras (com o cliente) e depois os itens só dessas compras.
    carrinho se ajusta ao estoque novo.
 
 ## Decisões e por quê
+
+- **Categoria e subcategoria como colunas do produto** (`category` e `subcategory`, texto). Para um mini
+  mercado com poucas categorias é o mais simples de entender e de consultar. Com muitas categorias, ou
+  categorias com mais dados (ícone, ordem, descrição), eu criaria uma tabela `categories` própria.
+- **Produto desativado em vez de apagado** (coluna `active`). Quando a loja trocou os produtos de
+  tecnologia por alimentos, quem já aparecia numa compra não podia ser apagado: o item da compra aponta
+  para ele. Ele fica com `active = false`, some da loja e não pode ser comprado, e o histórico continua
+  certo (o item guarda o nome e o preço da época). Quem nunca foi comprado foi apagado.
+- **Ordem alfabética do português**. O banco, por padrão, compara letras pelo código e jogaria "Açúcar"
+  depois de "Arroz". A listagem usa a collation ICU `und-x-icu`, que ordena como um dicionário.
 
 - **Dinheiro em centavos (`INTEGER`)**. Inteiros não têm erro de arredondamento: `10 + 20 = 30`
   centavos. Só na tela dividimos por 100 para formatar em reais (`Intl.NumberFormat`). No formulário de
