@@ -8,12 +8,14 @@ import { hashPassword } from '../src/utils/password';
 export const app = createApp();
 
 // Produtos fixos para cada teste (ids 1 a 5, porque reiniciamos a sequência).
+// Todos na mesma categoria/subcategoria, então a loja os lista em ordem alfabética.
+const cat = { category: 'Testes', subcategory: 'Diversos' };
 export const productFixtures = [
-  { name: 'Roteador Wi-Fi', priceCents: 34990, stock: 5 }, // id 1
-  { name: 'Fone Bluetooth', priceCents: 18990, stock: 2 }, // id 2
-  { name: 'Adesivo 10 centavos', priceCents: 10, stock: 10 }, // id 3
-  { name: 'Adesivo 20 centavos', priceCents: 20, stock: 10 }, // id 4
-  { name: 'Modem esgotado', priceCents: 27990, stock: 0 }, // id 5
+  { name: 'Roteador Wi-Fi', priceCents: 34990, stock: 5, ...cat }, // id 1
+  { name: 'Fone Bluetooth', priceCents: 18990, stock: 2, ...cat }, // id 2
+  { name: 'Adesivo 10 centavos', priceCents: 10, stock: 10, ...cat }, // id 3
+  { name: 'Adesivo 20 centavos', priceCents: 20, stock: 10, ...cat }, // id 4
+  { name: 'Modem esgotado', priceCents: 27990, stock: 0, ...cat }, // id 5
 ];
 
 // Usuários fixos (ids 1, 2 e 3). Senha de todos: "senha123".

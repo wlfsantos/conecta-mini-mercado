@@ -78,7 +78,8 @@ async function placeOrder(userId: number, input: CheckoutInput, idempotencyKey?:
     //    tempo pedindo o mesmo produto, ela ESPERA esta terminar e depois lê o estoque já
     //    atualizado. Ordenar por id faz todas as compras travarem na mesma ordem (evita deadlock).
     const products = await Product.findAll({
-      where: { id: productIds },
+      // Só produtos ativos: um produto tirado da loja conta como "não encontrado".
+      where: { id: productIds, active: true },
       order: [['id', 'ASC']],
       lock: transaction.LOCK.UPDATE,
       transaction,

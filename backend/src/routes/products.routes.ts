@@ -1,12 +1,17 @@
 import { Router } from 'express';
 import { AppError } from '../errors/AppError';
 import { requireAdmin, requireAuth } from '../middlewares/auth';
-import { createProduct, listProducts, updateProduct } from '../services/productService';
+import { createProduct, listCategories, listProducts, updateProduct } from '../services/productService';
 import { listProductsQuerySchema, productInputSchema } from '../validation/productSchemas';
 
 export const productsRouter = Router();
 
-// GET /products?search=wifi&page=1&pageSize=12 (público)
+// GET /products/categories -> [{ name: "Mercearia", subcategories: ["Básicos", ...] }, ...] (público)
+productsRouter.get('/categories', async (_req, res) => {
+  res.json(await listCategories());
+});
+
+// GET /products?search=arroz&category=Mercearia&page=1&pageSize=12 (público)
 productsRouter.get('/', async (req, res) => {
   const query = listProductsQuerySchema.parse(req.query);
   res.json(await listProducts(query));

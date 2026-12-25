@@ -3,6 +3,7 @@ import { z } from 'zod';
 // Query string do GET /products. Tudo chega como texto, por isso o z.coerce (converte para número).
 export const listProductsQuerySchema = z.object({
   search: z.string().max(100, { error: 'A busca pode ter no máximo 100 caracteres.' }).optional(),
+  category: z.string().max(60, { error: 'A categoria pode ter no máximo 60 caracteres.' }).optional(),
   page: z.coerce
     .number({ error: 'page deve ser um número.' })
     .int({ error: 'page deve ser um número inteiro.' })
@@ -28,6 +29,16 @@ export const productInputSchema = z.object({
     .int({ error: 'O preço deve ser em centavos inteiros.' })
     .min(0, { error: 'O preço não pode ser negativo.' })
     .max(10_000_000, { error: 'O preço máximo é R$ 100.000,00.' }),
+  category: z
+    .string({ error: 'Informe a categoria (ex.: Mercearia).' })
+    .trim()
+    .min(2, { error: 'A categoria deve ter pelo menos 2 caracteres.' })
+    .max(60, { error: 'A categoria pode ter no máximo 60 caracteres.' }),
+  subcategory: z
+    .string({ error: 'Informe a subcategoria (ex.: Básicos).' })
+    .trim()
+    .min(2, { error: 'A subcategoria deve ter pelo menos 2 caracteres.' })
+    .max(60, { error: 'A subcategoria pode ter no máximo 60 caracteres.' }),
   stock: z
     .number({ error: 'O estoque deve ser um número.' })
     .int({ error: 'O estoque deve ser um número inteiro.' })

@@ -11,6 +11,11 @@ export class Product extends Model<InferAttributes<Product>, InferCreationAttrib
   declare name: string;
   declare priceCents: number;
   declare stock: number;
+  // Categoria (ex.: Mercearia) e subcategoria (ex.: Básicos). Nulas só em produtos antigos desativados.
+  declare category: CreationOptional<string | null>;
+  declare subcategory: CreationOptional<string | null>;
+  // false = fora da loja (não aparece nem pode ser comprado), mas guardado para o histórico.
+  declare active: CreationOptional<boolean>;
   declare createdAt: CreationOptional<Date>;
   declare updatedAt: CreationOptional<Date>;
 }
@@ -21,6 +26,9 @@ Product.init(
     name: { type: DataTypes.STRING(120), allowNull: false },
     priceCents: { type: DataTypes.INTEGER, allowNull: false },
     stock: { type: DataTypes.INTEGER, allowNull: false },
+    category: { type: DataTypes.STRING(60), allowNull: true },
+    subcategory: { type: DataTypes.STRING(60), allowNull: true },
+    active: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
     createdAt: DataTypes.DATE,
     updatedAt: DataTypes.DATE,
   },

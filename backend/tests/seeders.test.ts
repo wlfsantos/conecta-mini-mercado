@@ -1,8 +1,9 @@
 import { sequelize } from '../src/database/connection';
 import { up as trocarSenhasVazadas } from '../src/database/seeders/20261210-03-update-sample-passwords';
+import { groceries, up as trocarCatalogo } from '../src/database/seeders/20261225-04-grocery-catalog';
 import { env } from '../src/config/env';
 import { hashPassword, verifyPassword } from '../src/utils/password';
-import { closeDatabase, resetDatabase, setupTestDatabase, User } from './helpers';
+import { closeDatabase, Order, OrderItem, Product, resetDatabase, setupTestDatabase, User } from './helpers';
 
 beforeAll(setupTestDatabase);
 beforeEach(resetDatabase);
@@ -39,5 +40,40 @@ describe('seed que troca as senhas de exemplo vazadas', () => {
 
     const admin = await User.findOne({ where: { email: 'admin@conecta.dev' } });
     expect(await verifyPassword('senha-propria-do-admin', admin!.passwordHash)).toBe(true);
+  });
+});
+
+describe('seed do catálogo de supermercado', () => {
+  const rodarCatalogo = () => trocarCatalogo({ name: '04', path: '', context: sequelize.getQueryInterface() });
+
+  it('apaga os produtos de tecnologia nunca comprados, desativa os comprados e cria os alimentos', async () => {
+    await sequelize.query('TRUNCATE order_items, orders, products RESTART IDENTITY CASCADE');
+    const [roteador, chip] = await Product.bulkCreate([
+      { name: 'Roteador Wi-Fi 6 Dual Band', priceCents: 34990, stock: 8 },
+      { name: 'Chip 5G pré-pago', priceCents: 1000, stock: 50 },
+    ]);
+    // Uma compra antiga com o roteador: ele precisa continuar existindo para o histórico.
+    const ana = await User.findOne({ where: { email: 'ana@teste.dev' } });
+    const order = await Order.create({ userId: ana!.id, totalCents: 34990 });
+    await OrderItem.create({
+      orderId: order.id,
+      productId: roteador.id,
+      productName: roteador.name,
+      quantity: 1,
+      unitPriceCents: 34990,
+    });
+
+    await rodarCatalogo();
+
+    expect((await Product.findByPk(roteador.id))!.active).toBe(false);
+    expect(await Product.findByPk(chip.id)).toBeNull();
+    const ativos = await Product.findAll({ where: { active: true } });
+    expect(ativos).toHaveLength(groceries.length);
+    expect(ativos.some((p) => p.stock === 0)).toBe(true);
+
+    // 2 produtos em cada subcategoria.
+    const porSub = new Map<string, number>();
+    for (const p of ativos) porSub.set(`${p.category}/${p.subcategory}`, (porSub.get(`${p.category}/${p.subcategory}`) ?? 0) + 1);
+    expect([...porSub.values()].every((n) => n === 2)).toBe(true);
   });
 });
